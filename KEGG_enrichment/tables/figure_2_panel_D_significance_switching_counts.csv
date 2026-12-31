@@ -1,0 +1,7 @@
+compound_group,threshold,n_compounds,n_significant_pairs,CPIExtract only,DrugBank only,Significant in both
+Natural compounds,all,98,4493,2687,333,1473
+Natural compounds,pchembl_ge_3,54,1719,1567,32,120
+Natural compounds,pchembl_ge_6,22,602,581,0,21
+Drug compounds,all,167,7769,4587,672,2510
+Drug compounds,pchembl_ge_3,123,3673,2827,81,765
+Drug compounds,pchembl_ge_6,75,1506,942,37,527

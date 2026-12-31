@@ -1,8 +1,8 @@
 {
-  "base_dir": "/Users/lucia/Library/CloudStorage/OneDrive-UniversidadPolite\u0301cnicadeMadrid/BarabasiLab/CPIExtract new version/for paper/cipextract_drugbank_kegg_enrichment_clean",
-  "cipextract_file": "/Users/lucia/Library/CloudStorage/OneDrive-UniversidadPolite\u0301cnicadeMadrid/BarabasiLab/CPIExtract new version/for paper/cipextract_drugbank_kegg_enrichment_clean/data/CPIE_FB_final_v2.csv",
-  "drugbank_zip_file": "/Users/lucia/Library/CloudStorage/OneDrive-UniversidadPolite\u0301cnicadeMadrid/BarabasiLab/CPIExtract new version/for paper/cipextract_drugbank_kegg_enrichment_clean/data/drugbank_all_full_database.xml.zip",
-  "drugbank_cache_file": "/Users/lucia/Library/CloudStorage/OneDrive-UniversidadPolite\u0301cnicadeMadrid/BarabasiLab/CPIExtract new version/for paper/cipextract_drugbank_kegg_enrichment_clean/cache/drugbank_compounds_targets_atc_inchikey_v2.csv",
+  "base_dir": "cipextract_drugbank_kegg_enrichment",
+  "cipextract_file": "data/CPIE_FB_final_v2.csv",
+  "drugbank_zip_file": "data/drugbank_all_full_database.xml.zip",
+  "drugbank_cache_file": "cache/drugbank_compounds_targets_atc_inchikey_v2.csv",
   "enrichment_library": "KEGG_2021_Human",
   "minimum_targets_for_enrichment": 5,
   "significance_threshold": 0.05,
@@ -16,5 +16,17 @@
   "n_drugbank_rows": 73687,
   "n_enrichment_rows": 59071,
   "n_delta_rows": 46175,
-  "n_significant_pairs": 19762
+  "n_significant_pairs": 19762,
+  "n_matched_compounds": {
+    "all": 265,
+    "pchembl_ge_3": 177,
+    "pchembl_ge_6": 97
+  },
+  "compound_grouping": {
+    "rule": "natural = nutritional ATC code (prefix A11 or V06) OR no ATC code, after manual exclusion of laboratory reagents, synthetic research compounds, synthetic substrate analogues, semi-synthetic derivatives, an agrochemical and a synthetic food additive; drug = all remaining compounds",
+    "n_natural": 98,
+    "n_drug": 167,
+    "n_excluded_from_natural": 34,
+    "exclusion_table": "natural_compound_classification.csv"
+  }
 }
