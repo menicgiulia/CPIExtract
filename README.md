@@ -397,7 +397,7 @@ Root folder organization (```__init__.py``` files removed for simplicity):
 ## Further information
 
 - Details about each function (what is it used for, what are the input parameters, the possible values of the input parameters, what is the output) from the pipeline are available in the `cpiextract` folder, in the comments before each class function. 
-- An example of the use of the implemented functions is available in the jupyter notebooks [Comp2Prot_example.ipynb](Comp2Prot_example.ipynb) and [Prot2Comp_example.ipynb](Prot2Comp_example.ipynb), which can be executed to test the proper installation of the package and it's functionalities.
+- An example of the use of the implemented functions is available in the jupyter notebook [CPIExtract_usage_examples.ipynb](CPIExtract_usage_examples.ipynb), which can be executed to test the proper installation of the package and it's functionalities.
 
 ## License
 
