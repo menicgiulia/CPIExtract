@@ -2,7 +2,7 @@
 
 This folder contains a self-contained Jupyter workflow for comparing the KEGG pathway enrichment profiles obtained from CPIExtract-derived targets versus DrugBank targets.
 
-The analysis is intended to support Figure 1, panels G and H.
+The analysis supports Figure 2, panels C and D, of the CPIExtract manuscript, and Figure S2 of its Supplementary Information. (Earlier versions of these files referred to the same panels as Figure 1 panels G and H.)
 
 ## Scientific Goal
 
@@ -20,19 +20,19 @@ The pChEMBL filters test whether enrichment differences persist when CPIExtract 
 
 1. Load CPIExtract compound-target associations.
 
-   The notebook reads `CPIE_FB_final_v2.csv`, keeps valid HGNC gene symbols, standardizes identifiers, and uses DrugBank InChIKey when available for compound matching.
+   The notebook reads `CPIE_FB_final_v2.csv`, the Comp2Prot output for the FooDB compound list, keeps valid HGNC gene symbols, standardizes identifiers, and uses the DrugBank InChIKey when available for compound matching.
 
 2. Parse or load DrugBank compound-target annotations.
 
-   DrugBank is read from the XML ZIP, or more commonly from the cached parsed table in `cache/`. Human protein targets, InChIKeys, DrugBank IDs, compound names, and ATC codes are retained.
+   DrugBank is read from the XML ZIP, or more commonly from the cached parsed table in `cache/`. Human protein targets, InChIKeys, DrugBank IDs, compound names, and ATC codes are retained. Only proteins listed under the DrugBank `targets` role are used; enzymes, carriers, and transporters are excluded.
 
 3. Build target sets for each source.
 
-   CPIExtract target sets are built separately for the three filtering levels. DrugBank target sets are built from curated human targets. Compounds with fewer than the minimum number of targets are excluded from enrichment.
+   CPIExtract target sets are built separately for the three filtering levels. DrugBank target sets are built from curated human targets. Compounds with fewer than the minimum number of targets (5) are excluded from enrichment.
 
 4. Match CPIExtract compounds to DrugBank compounds.
 
-   Matching is based on full InChIKey. This gives paired CPIExtract and DrugBank target sets for the same compounds.
+   Matching is based on the full InChIKey; no first-block (structure-only) matching is used. This gives paired CPIExtract and DrugBank target sets for the same compounds, yielding 265 matched compounds without a pChEMBL filter, 177 at `>= 3`, and 97 at `>= 6`.
 
 5. Apply threshold-matched DrugBank filtering.
 
@@ -42,7 +42,7 @@ The pChEMBL filters test whether enrichment differences persist when CPIExtract 
    - `pChEMBL >= 3`: CPIExtract targets with `ave_pchembl >= 3` vs DrugBank targets that are also present in that CPIExtract thresholded set;
    - `pChEMBL >= 6`: CPIExtract targets with `ave_pchembl >= 6` vs DrugBank targets that are also present in that CPIExtract thresholded set.
 
-   This avoids comparing a filtered CPIExtract target set against an unfiltered DrugBank target set.
+   This avoids comparing a filtered CPIExtract target set against an unfiltered DrugBank target set. Note that, as a consequence, the filtered DrugBank target sets are always subsets of the filtered CPIExtract target sets, and many fall below the five-gene minimum, so the filtered comparisons favour CPIExtract by construction. This is stated in the manuscript SI.
 
 6. Run or load KEGG enrichment.
 
@@ -50,7 +50,7 @@ The pChEMBL filters test whether enrichment differences persist when CPIExtract 
 
 7. Compute CPIExtract minus DrugBank enrichment differences.
 
-   Adjusted p-values are converted to `-log10(adj. p-value)`. Non-significant pathway enrichments are set to zero before comparing sources. The main quantity is:
+   Adjusted p-values are converted to `-log10(adj. p-value)`. Non-significant pathway enrichments (adjusted p > 0.05) are set to zero before comparing sources, as are pathways not returned for a source. The main quantity is:
 
    `delta = -log10(adj. p-value)_CPIExtract - -log10(adj. p-value)_DrugBank`
 
@@ -65,21 +65,25 @@ The pChEMBL filters test whether enrichment differences persist when CPIExtract 
    - `Significant in both`;
    - `Neither`.
 
-   For panel H, `Neither` pairs are excluded and percentages are computed over the retained significant classes.
+   For the significance-switching panel, `Neither` pairs are excluded and percentages are computed over the retained significant classes.
 
 9. Annotate natural versus drug compounds.
 
-   Compounds with ATC codes `A11` or `V06` are treated as the nutritional/natural compound group. All remaining matched compounds are treated as the drug compound group.
+   Because every compound in this analysis is drawn from FooDB, a compound is treated as natural if it carries a nutritional ATC code (prefix `A11` or `V06`) **or** has no ATC code at all, after manual exclusion of 34 compounds that are not natural food constituents: laboratory reagents, synthetic research compounds, synthetic substrate analogues, semi-synthetic derivatives, an agrochemical, and a synthetic food additive. All remaining matched compounds form the drug compound group.
+
+   This gives 98 natural and 167 drug compounds. Every matched compound, its ATC codes, its assigned group, and the rule applied are listed in `tables/natural_compound_classification.csv`.
+
+   An earlier version of this workflow assigned a compound to the natural group only if it carried an `A11` or `V06` ATC code, which placed 7 compounds in the natural group and 258 in the drug group, grouping 126 uncoded food constituents with the drugs. The tables and panels in this folder reflect the updated rule; the enrichment results themselves are unchanged.
 
 ## Final Panels
 
-- Panel G: `figures/figure_1_panel_G_delta_kegg_enrichment_distribution.svg`
+- Panel C: `figures/figure_2_panel_C_delta_kegg_enrichment_distribution.svg`
 
-  Distribution of CPIExtract minus DrugBank KEGG enrichment differences across CPIExtract target filters.
+  Distribution of CPIExtract minus DrugBank KEGG enrichment differences across CPIExtract target filters. Independent of the compound grouping, so unchanged by the regrouping above.
 
-- Panel H: `figures/figure_1_panel_H_significance_switching_natural_vs_drug.svg`
+- Panel D: `figures/figure_2_panel_D_significance_switching_natural_vs_drug.svg`
 
-  Mirror bar plot showing significance class percentages for natural compounds versus drug compounds.
+  Mirror bar plot showing significance class percentages for natural compounds versus drug compounds, with compound counts beside each group label and pair counts below each tick.
 
 PNG and PDF versions are also written for convenience.
 
@@ -91,7 +95,29 @@ PNG and PDF versions are also written for convenience.
   - `drugbank_all_full_database.xml.zip`
 - `cache/`: parsed DrugBank cache and KEGG pathway annotation cache.
 - `tables/`: precomputed enrichment table and tables regenerated by the notebook.
+  - `all_enrichment_results_all_thresholds_threshold_matched_db.csv`
+  - `delta_enrichment_cpie_minus_drugbank_long_annotated.csv`
+  - `significance_switching_cpie_vs_drugbank_by_threshold_FULL.csv`
+  - `significance_switching_cpie_vs_drugbank_by_threshold_NON_NEITHER.csv`
+  - `matched_compounds_{all,pchembl_ge_3,pchembl_ge_6}_threshold_matched_db.csv`
+  - `natural_compound_classification.csv`
+  - `figure_2_panel_C_delta_distribution_summary_by_threshold.csv`
+  - `figure_2_panel_D_significance_switching_counts.csv`
+  - `figure_2_panel_D_significance_switching_percent.csv`
 - `figures/`: final panel files in SVG, PNG, and PDF.
+
+## Summary of Results
+
+Percentages are computed over compound-pathway pairs that are significant with at least one source.
+
+| Group | Filter | Compounds | Significant pairs | CPIExtract only | DrugBank only | Both |
+|---|---|---:|---:|---:|---:|---:|
+| Natural | all | 98 | 4,493 | 59.8% | 7.4% | 32.8% |
+| Natural | pChEMBL >= 3 | 54 | 1,719 | 91.2% | 1.9% | 7.0% |
+| Natural | pChEMBL >= 6 | 22 | 602 | 96.5% | 0.0% | 3.5% |
+| Drug | all | 167 | 7,769 | 59.0% | 8.6% | 32.3% |
+| Drug | pChEMBL >= 3 | 123 | 3,673 | 77.0% | 2.2% | 20.8% |
+| Drug | pChEMBL >= 6 | 75 | 1,506 | 62.5% | 2.5% | 35.0% |
 
 ## Reproducibility
 
@@ -115,5 +141,5 @@ These switches are independent. You can reparse DrugBank without recomputing Enr
 
 The final notebook cell prints a compact run summary and writes:
 
-- `tables/kegg_enrichment_reproducibility_summary.json`;
+- `tables/kegg_enrichment_reproducibility_summary.json`, which records the input files, enrichment settings, matched compound counts, and the compound grouping rule;
 - `tables/kegg_enrichment_session_info.json`.
